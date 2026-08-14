@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>WebDev Eval Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0d1117; --panel:#141b24; --panel2:#1b242f; --line:#26323f;
+    --txt:#e6edf3; --muted:#8a98a8; --faint:#5b6776;
+    --jade:#3fd6a4; --jade-dim:#1f5a48; --amber:#e8a13c; --amber-dim:#5a4422;
+    --slate:#5b8bb0; --violet:#b07fd6; --red:#e5604d; --r:10px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--ink);color:var(--txt);font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:14px;line-height:1.5}
+  code,.mono{font-family:"IBM Plex Mono",monospace}
+  .app{display:grid;grid-template-columns:262px 1fr;height:100vh}
+
+  /* ---------- sidebar ---------- */
+  aside{background:linear-gradient(180deg,#10171f,#0d1117);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+  .brand{padding:16px 18px;border-bottom:1px solid var(--line)}
+  .brand .logo{font-weight:700;font-size:15px} .brand .logo b{color:var(--jade)}
+  .brand .tag{font-size:10.5px;color:var(--faint);font-family:"IBM Plex Mono";margin-top:2px}
+  .newbtn{margin:14px 14px 6px;padding:10px;border-radius:9px;border:1px dashed var(--line);background:var(--panel);color:var(--txt);cursor:pointer;font-weight:600;font-size:13px;text-align:center}
+  .newbtn:hover{border-color:var(--jade);color:var(--jade)}
+  nav{display:flex;flex-direction:column;gap:2px;padding:8px 10px}
+  nav button{display:flex;align-items:center;gap:9px;background:transparent;border:none;color:var(--muted);padding:9px 12px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;text-align:left;width:100%}
+  nav button:hover{background:var(--panel);color:var(--txt)}
+  nav button.active{background:var(--panel2);color:var(--jade)}
+  nav button .dot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.7}
+  .sessbox{margin-top:auto;border-top:1px solid var(--line);padding:12px 14px;font-size:12px;color:var(--muted)}
+  .sessbox .nm{color:var(--txt);font-family:"IBM Plex Mono";font-size:11.5px;word-break:break-all}
+  .barwrap{height:6px;background:var(--panel2);border-radius:5px;overflow:hidden;margin-top:8px}
+  .bar{height:100%;width:0;background:linear-gradient(90deg,var(--jade),#7fe6c4);transition:width .25s}
+
+  /* ---------- main ---------- */
+  main{display:flex;flex-direction:column;min-width:0;min-height:0}
+  .topbar{display:flex;align-items:center;gap:12px;padding:12px 22px;border-bottom:1px solid var(--line);background:#0f161e;flex-wrap:wrap}
+  .topbar h2{font-size:15px;margin:0;font-weight:600}
+  .topbar .spacer{flex:1}
+  select,input[type=number]{background:var(--panel2);border:1px solid var(--line);color:var(--txt);padding:7px 9px;border-radius:8px;font-family:inherit;font-size:12.5px}
+  .btn{background:var(--jade);color:#06231a;border:none;padding:8px 15px;border-radius:8px;font-weight:600;cursor:pointer;font-size:13px}
+  .btn:hover{filter:brightness(1.08)} .btn:disabled{opacity:.4;cursor:not-allowed}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)}
+  .btn.ghost:hover{border-color:var(--jade);color:var(--jade)}
+  .view{flex:1;overflow:auto;min-height:0;display:none} .view.active{display:flex;flex-direction:column}
+
+  /* ---------- chat ---------- */
+  #chatscroll{flex:1;overflow:auto;padding:22px;display:flex;flex-direction:column;gap:16px;max-width:1000px;margin:0 auto;width:100%}
+  .empty{margin:auto;text-align:center;color:var(--muted);max-width:440px}
+  .empty .drop{border:1.5px dashed var(--line);border-radius:14px;padding:42px 28px;cursor:pointer;transition:.15s;margin-top:18px}
+  .empty .drop:hover,.empty .drop.over{border-color:var(--jade);color:var(--txt);background:var(--panel2)}
+  .turn{display:flex;flex-direction:column;gap:10px}
+  .qcard{align-self:flex-end;max-width:78%;background:#13283a;border:1px solid #20425c;border-radius:14px 14px 4px 14px;padding:12px 14px}
+  .qcard .qhead{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+  .badge{font-family:"IBM Plex Mono";font-size:11px;padding:2px 8px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+  .badge.q{background:#0f2a3e;border-color:#20425c;color:#9fd0ee}
+  .qcard .qtext{font-size:13px;color:var(--txt);white-space:pre-wrap;max-height:120px;overflow:auto}
+  .urls{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .urls a{font-family:"IBM Plex Mono";font-size:10.5px;padding:2px 7px;border-radius:6px;background:#0b1118;border:1px solid var(--line);color:var(--slate);text-decoration:none}
+  .urls a:hover{border-color:var(--jade);color:var(--jade)}
+  .acard{align-self:flex-start;max-width:88%;background:var(--panel);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:14px 16px}
+  .acard .ahead{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:12px;color:var(--muted)}
+  .agentdot{width:18px;height:18px;border-radius:6px;background:var(--jade);color:#06231a;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px}
+  .mrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+  .mrow:first-of-type{border-top:none}
+  .mtag{font-family:"IBM Plex Mono";font-weight:600;width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;background:var(--panel2);border:1px solid var(--line);font-size:12px}
+  .ribbon{display:inline-flex;gap:2px;flex-wrap:wrap}
+  .cell{width:15px;height:18px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:9px;font-family:"IBM Plex Mono";color:#0b0f14;font-weight:600}
+  .cell.s0{background:var(--amber)} .cell.s1{background:var(--slate)} .cell.s2{background:var(--jade)} .cell.sx{background:#222c38;color:var(--faint)}
+  .cell.gate{outline:1.5px solid #0d1117;outline-offset:-1px}
+  .total{font-family:"IBM Plex Mono";font-weight:600;margin-left:auto;font-size:13px}
+  .total.hi{color:var(--jade)} .total.mid{color:var(--slate)} .total.lo{color:var(--amber)} .total.zero{color:var(--red)}
+  .mrow details{margin-left:4px}
+  .mrow summary{cursor:pointer;color:var(--faint);font-size:11px;list-style:none}
+  .reasons{font-size:11.5px;color:var(--muted);margin-top:6px;padding-left:8px;border-left:2px solid var(--line);white-space:pre-wrap}
+  .rankbanner{margin-top:12px;padding:9px 12px;border-radius:9px;background:#0f2a22;border:1px solid var(--jade-dim);font-family:"IBM Plex Mono";font-size:14px;color:var(--jade);display:flex;align-items:center;gap:8px}
+  .typing{display:inline-flex;gap:4px;align-items:center;color:var(--muted);font-size:12px}
+  .typing i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:bl 1s infinite}
+  .typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+  @keyframes bl{0%,80%,100%{opacity:.25}40%{opacity:1}}
+  .legend{display:flex;gap:14px;font-size:11px;color:var(--muted);padding:4px 22px 14px;max-width:1000px;margin:0 auto;width:100%}
+  .legend .cell{width:13px;height:13px}
+  .sysmsg{align-self:center;color:var(--muted);font-size:12.5px;background:var(--panel);border:1px solid var(--line);padding:8px 14px;border-radius:999px;max-width:80%;text-align:center}
+
+  /* ---------- skills / weights / library ---------- */
+  .pad{padding:22px;max-width:1100px;margin:0 auto;width:100%}
+  h3{font-size:17px;margin:0 0 4px} .sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+  th{color:var(--faint);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+  tr:hover td{background:var(--panel2)}
+  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-family:"IBM Plex Mono";border:1px solid var(--line)}
+  .pill.filled{color:var(--jade);border-color:var(--jade-dim);background:#0f2a22}
+  .pill.unfilled{color:var(--amber);border-color:var(--amber-dim);background:#2a2110}
+  .skillgrid{display:grid;grid-template-columns:240px 1fr;gap:18px}
+  .skilllist{display:flex;flex-direction:column;gap:4px;max-height:72vh;overflow:auto;padding-right:4px}
+  .skillitem{padding:8px 10px;border-radius:8px;cursor:pointer;border:1px solid transparent;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .skillitem:hover{background:var(--panel2)} .skillitem.active{background:var(--panel2);border-color:var(--jade)}
+  .skillitem .c{font-family:"IBM Plex Mono";font-weight:600;font-size:12px}
+  .catdot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:6px}
+  textarea{width:100%;background:#0b1118;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:12px;font-family:"IBM Plex Mono";font-size:12.5px;line-height:1.55;resize:vertical}
+  .tabs2{display:flex;gap:4px;margin-bottom:8px}
+  .tabs2 button{background:transparent;border:1px solid var(--line);color:var(--muted);padding:5px 12px;border-radius:7px;cursor:pointer;font-size:12px}
+  .tabs2 button.active{color:var(--jade);border-color:var(--jade)}
+  .muted{color:var(--muted)} .faint{color:var(--faint)} a{color:var(--jade)}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .toast{position:fixed;bottom:22px;right:22px;background:var(--panel2);border:1px solid var(--jade);color:var(--txt);padding:11px 16px;border-radius:9px;opacity:0;transform:translateY(8px);transition:.2s;font-size:13px;z-index:50}
+  .toast.show{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ===== sidebar ===== -->
+  <aside>
+    <div class="brand">
+      <div class="logo">WebDev <b>Eval</b> Agent</div>
+      <div class="tag">rubrics v1.3 · gateway+18dim · 百分制</div>
+    </div>
+    <div class="newbtn" id="newbtn">＋ 新建评估（上传 .xlsx）</div>
+    <input id="file" type="file" accept=".xlsx" hidden/>
+    <nav>
+      <button data-v="chat" class="active"><span class="dot"></span> 评估对话</button>
+      <button data-v="library"><span class="dot"></span> 回顾</button>
+      <button data-v="skills"><span class="dot"></span> 技能</button>
+      <button data-v="weights"><span class="dot"></span> 权重</button>
+    </nav>
+    <div class="sessbox" id="sessbox">
+      <div class="muted">当前会话</div>
+      <div class="nm" id="sessname">— 还没有上传 —</div>
+      <div class="barwrap"><div class="bar" id="bar"></div></div>
+      <div class="muted" id="sessprog" style="margin-top:6px"></div>
+    </div>
+  </aside>
+
+  <!-- ===== main ===== -->
+  <main>
+    <!-- CHAT -->
+    <section class="view active" id="v-chat">
+      <div class="topbar">
+        <h2 id="chattitle">评估对话</h2>
+        <div class="spacer"></div>
+        <label class="muted" style="font-size:12px">模型
+          <select id="provider">
+            <option value="mock">mock（离线演示）</option>
+            <option value="anthropic">Anthropic Claude</option>
+            <option value="ernie">内部 ERNIE</option>
+            <option value="openai">OpenAI GPT</option>
+          </select>
+        </label>
+        <label class="muted" style="font-size:12px">题数上限
+          <input id="limit" type="number" min="1" placeholder="全部" style="width:78px"/>
+        </label>
+        <button class="btn" id="runbtn" disabled>开始评估</button>
+        <button class="btn ghost" id="dlbtn" disabled>下载结果</button>
+      </div>
+      <div id="chatscroll">
+        <div class="empty" id="empty">
+          <div style="font-size:15px;color:var(--txt)">上传一份评估表开始</div>
+          <p class="muted" style="margin:8px 0 0">自动按 <code>data_id</code> 解析每题的 A/B/C/D 模型，逐题打分并给出排名。</p>
+          <div class="drop" id="drop">拖入或点击选择 <code>.xlsx</code></div>
+        </div>
+      </div>
+      <div class="legend" id="legend" style="display:none">
+        <span><span class="cell s0">0</span> 不达标</span>
+        <span><span class="cell s1">1</span> 达标</span>
+        <span><span class="cell s2">2</span> 优秀</span>
+        <span><span class="cell sx">·</span> 豁免/空</span>
+        <span class="faint">前4格描边 = 门槛层 G1–G4</span>
+      </div>
+    </section>
+
+    <!-- LIBRARY -->
+    <section class="view" id="v-library">
+      <div class="pad">
+        <h3>回顾</h3>
+        <p class="sub">已填写与未填写的表格都保存在这里，可随时下载。</p>
+        <div class="card"><table id="libtbl"><thead><tr><th>表格</th><th>状态</th><th>题/行</th><th>创建</th><th></th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section class="view" id="v-skills">
+      <div class="pad">
+        <h3>评估技能</h3>
+        <p class="sub">每个 rubric 维度一个 skill，编辑后下次运行即生效。可自动化维度附带 Playwright <code>check.py</code>。</p>
+        <div class="row" style="margin-bottom:10px"><button class="btn ghost" id="regen">从 rubric 重新生成全部技能</button></div>
+        <div class="skillgrid">
+          <div class="skilllist" id="skilllist"></div>
+          <div class="card" id="skilledit"><p class="muted">← 选择一个维度</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WEIGHTS -->
+    <section class="view" id="v-weights">
+      <div class="pad">
+        <h3>综合得分权重</h3>
+        <p class="sub">门槛层任一 fail → 总分 0；评分层按分类加权。改完保存即时生效。</p>
+        <div class="card"><textarea id="wyaml" rows="20" spellcheck="false"></textarea>
+          <div class="row" style="margin-top:12px"><button class="btn" id="savew">保存权重</button><span class="muted" id="wnote"></span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const API="";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const ORDER=["G1","G2","G3","G4","F1","F2","F3","F4","DP1","DP2","DP3","DP4","I1","I2","I3","I4","A1","A2","A3","A4","C1","C2"];
+const CAT_COLOR={Gateway:"#8a98a8",Functionality:"#3fd6a4",Interactivity:"#5b8bb0",Aesthetics:"#e8a13c",Content:"#b07fd6",DataPersistence:"#e5604d"};
+let SESSION=null;            // {name, file, groups, results}
+let RUNNING=false, DIMS=[];
+
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2400)}
+function esc(s){return (s==null?"":String(s)).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function totalClass(v){if(v==null)return"";if(v===0)return"zero";if(v>=80)return"hi";if(v>=55)return"mid";return"lo"}
+
+// ---------- view switching ----------
+$$("nav button").forEach(b=>b.onclick=()=>{
+  $$("nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");
+  $$(".view").forEach(v=>v.classList.remove("active"));$("#v-"+b.dataset.v).classList.add("active");
+  if(b.dataset.v==="skills")loadSkills();
+  if(b.dataset.v==="library")loadLibrary();
+  if(b.dataset.v==="weights")loadWeights();
+});
+function gotoChat(){$$("nav button").forEach(x=>x.classList.toggle("active",x.dataset.v==="chat"));
+  $$(".view").forEach(v=>v.classList.remove("active"));$("#v-chat").classList.add("active");}
+
+// ---------- upload / parse ----------
+const file=$("#file"), drop=$("#drop");
+$("#newbtn").onclick=()=>file.click();
+drop.onclick=()=>file.click();
+drop.ondragover=e=>{e.preventDefault();drop.classList.add("over")};
+drop.ondragleave=()=>drop.classList.remove("over");
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove("over");if(e.dataTransfer.files[0])parseFile(e.dataTransfer.files[0])};
+file.onchange=()=>file.files[0]&&parseFile(file.files[0]);
+
+async function parseFile(f){
+  gotoChat();
+  const emp=$("#empty");if(emp)emp.style.display="none";
+  $("#chatscroll").innerHTML="";
+  sysmsg(`正在解析 ${esc(f.name)} …`);
+  $("#sessname").textContent=f.name;
+  try{
+    const fd=new FormData();fd.append("file",f);
+    const r=await fetch(API+"/api/parse",{method:"POST",body:fd});
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    const d=await r.json();
+    SESSION={name:d.name,file:f,groups:d.groups,results:[]};
+    $("#chatscroll").innerHTML="";
+    const nmod=d.groups.reduce((a,g)=>a+g.models.length,0);
+    sysmsg(`已解析 <b>${d.n_groups}</b> 题 · 共 <b>${nmod}</b> 个模型输出（${d.n_rows} 行）。点右上「开始评估」逐题打分。`);
+    $("#runbtn").disabled=false; $("#dlbtn").disabled=true;
+    $("#legend").style.display="flex";
+    setProg(0,d.n_groups);
+    $("#chattitle").textContent=f.name;
+  }catch(e){
+    sysmsg(`❌ 解析失败：${esc(e.message)}。请确认是有效的 .xlsx 评估表。`);
+    toast("解析失败");
+  }
+}
+
+function sysmsg(html){const d=document.createElement("div");d.className="sysmsg";d.innerHTML=html;$("#chatscroll").appendChild(d);scrollDown();return d}
+function scrollDown(){const s=$("#chatscroll");s.scrollTop=s.scrollHeight}
+function setProg(done,total){const p=total?Math.round(100*done/total):0;$("#bar").style.width=p+"%";
+  $("#sessprog").textContent=total?`${done} / ${total} 题`:"";}
+
+// ---------- run loop (one group per request = streamed chat) ----------
+$("#runbtn").onclick=runAll;
+async function runAll(){
+  if(!SESSION||RUNNING)return;
+  RUNNING=true;$("#runbtn").disabled=true;$("#dlbtn").disabled=true;
+  const provider=$("#provider").value, offline=provider==="mock";
+  const lim=$("#limit").value?+$("#limit").value:SESSION.groups.length;
+  SESSION.results=[];
+  const groups=SESSION.groups.slice(0,lim);
+  for(let i=0;i<groups.length;i++){
+    const g=groups[i];
+    renderQuery(g);
+    const aEl=renderTyping();
+    try{
+      const r=await fetch(API+"/api/score",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({group:g,provider,offline})});
+      if(!r.ok)throw new Error("HTTP "+r.status);
+      const res=await r.json();
+      SESSION.results.push(res);
+      renderResult(aEl,res);
+    }catch(e){
+      aEl.innerHTML=`<div class="ahead"><span class="agentdot">!</span> 评估出错</div><div class="muted">${esc(e.message)}</div>`;
+    }
+    setProg(i+1,groups.length);
+    scrollDown();
+  }
+  RUNNING=false;$("#runbtn").disabled=false;
+  if(SESSION.results.length){$("#dlbtn").disabled=false;sysmsg("✅ 全部完成。点右上「下载结果」拿回写好的表格。");}
+}
+
+function renderQuery(g){
+  const turn=document.createElement("div");turn.className="turn";
+  const urls=g.models.map(m=>m.eval_url?`<a href="${esc(m.eval_url)}" target="_blank" rel="noopener">${esc(m.model_id)}: ${esc(m.eval_url)}</a>`:"").join("");
+  turn.innerHTML=`<div class="qcard">
+      <div class="qhead"><span class="badge q">${esc(g.data_id)}</span><span class="muted" style="font-size:11px">${g.models.length} 个模型</span></div>
+      <div class="qtext">${esc(g.query||"(无 query 文本)")}</div>
+      <div class="urls">${urls}</div>
+    </div>`;
+  $("#chatscroll").appendChild(turn);scrollDown();return turn;
+}
+function renderTyping(){
+  const a=document.createElement("div");a.className="acard";
+  a.innerHTML=`<div class="ahead"><span class="agentdot">A</span> 正在评估 <span class="typing"><i></i><i></i><i></i></span></div>`;
+  $("#chatscroll").appendChild(a);scrollDown();return a;
+}
+function ribbon(scores){
+  return `<span class="ribbon">`+ORDER.filter(c=>c in (scores||{})).map(c=>{
+    const v=scores[c];const gate=c[0]==="G"?" gate":"";
+    if(v===0)return `<span class="cell s0${gate}" title="${c}=0">0</span>`;
+    if(v===1)return `<span class="cell s1${gate}" title="${c}=1">1</span>`;
+    if(v===2)return `<span class="cell s2${gate}" title="${c}=2">2</span>`;
+    return `<span class="cell sx${gate}" title="${c}=–">·</span>`;
+  }).join("")+`</span>`;
+}
+function renderResult(el,res){
+  const rows=res.models.map(m=>{
+    const t=m.total, cls=totalClass(t);
+    const reasons=Object.entries(m.reasons||{}).map(([k,v])=>v?`${k}: ${v}`:"").filter(Boolean).join("\n");
+    return `<div class="mrow">
+      <span class="mtag">${esc(m.model_id)}</span>
+      ${ribbon(m.scores)}
+      <span class="total ${cls}">${t==null?"–":(Math.round(t*10)/10)}</span>
+      ${reasons?`<details><summary>原因</summary></details>`:""}
+    </div>${reasons?`<div class="reasons" style="display:none">${esc(reasons)}</div>`:""}`;
+  }).join("");
+  el.innerHTML=`<div class="ahead"><span class="agentdot">A</span> ${esc(res.data_id)} · 打分完成</div>
+    ${rows}
+    <div class="rankbanner">🏆 排名　${esc(res.ranking)}</div>`;
+  el.querySelectorAll(".mrow details summary").forEach(s=>{
+    s.onclick=ev=>{ev.preventDefault();const rsn=s.closest(".mrow").nextElementSibling;
+      if(rsn&&rsn.classList.contains("reasons"))rsn.style.display=rsn.style.display==="none"?"block":"none";};
+  });
+}
+
+// ---------- download (fill) ----------
+$("#dlbtn").onclick=async()=>{
+  if(!SESSION||!SESSION.results.length)return;
+  $("#dlbtn").disabled=true;$("#dlbtn").textContent="生成中…";
+  try{
+    const fd=new FormData();
+    fd.append("file",SESSION.file);
+    fd.append("results",JSON.stringify({name:SESSION.name,groups:SESSION.results}));
+    const r=await fetch(API+"/api/fill",{method:"POST",body:fd});
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    const blob=await r.blob();
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+    a.download=SESSION.name.replace(/\.xlsx$/i,"")+"_filled.xlsx";a.click();
+    toast("已下载，并存入回顾库");
+  }catch(e){toast("生成失败: "+e.message)}
+  $("#dlbtn").disabled=false;$("#dlbtn").textContent="下载结果";
+};
+
+// ---------- library ----------
+async function loadLibrary(){
+  let lib=[];try{lib=await (await fetch(API+"/api/library")).json()}catch(e){}
+  $("#libtbl tbody").innerHTML=(lib&&lib.length?lib.map(e=>`<tr>
+    <td class="mono">${esc(e.name||e.id)}</td>
+    <td><span class="pill ${e.status==='filled'?'filled':'unfilled'}">${e.status==='filled'?'已填写':'未填写'}</span></td>
+    <td class="mono">${e.n_groups?e.n_groups+' 题':(e.n_rows?e.n_rows+' 行':'—')}</td>
+    <td class="mono faint">${esc((e.created||'').slice(0,15))}</td>
+    <td>${e.file?`<a href="/api/library/${esc(e.id)}/download">下载</a>`:'<span class="faint">—</span>'}</td></tr>`).join("")
+    :`<tr><td colspan="5" class="muted">还没有表格。去「评估对话」上传一个。</td></tr>`);
+}
+
+// ---------- skills ----------
+async function loadSkills(){
+  DIMS=await (await fetch(API+"/api/skills")).json();
+  $("#skilllist").innerHTML=DIMS.sort((a,b)=>ORDER.indexOf(a.code)-ORDER.indexOf(b.code)).map(d=>
+    `<div class="skillitem" data-c="${d.code}" onclick="openSkill('${d.code}')">
+      <span><span class="catdot" style="background:${CAT_COLOR[d.category]||'#888'}"></span><span class="c">${d.code}</span> ${esc(d.name)}</span>
+      ${d.has_check?'<span class="pill" style="font-size:9px">PW</span>':''}</div>`).join("");
+  const first=ORDER.find(c=>DIMS.some(d=>d.code===c));if(first)openSkill(first);
+}
+async function openSkill(code){
+  $$(".skillitem").forEach(x=>x.classList.toggle("active",x.dataset.c===code));
+  const d=await (await fetch(API+`/api/skills/${code}`)).json();
+  const hasCheck=d.check_py!=null;
+  $("#skilledit").innerHTML=`<div class="row" style="justify-content:space-between">
+      <b class="mono">${code} · ${esc(d.meta.name||"")}</b>
+      <span class="pill">${esc(d.meta.category||"")} · ${esc(d.meta.scale||"")} · ${d.meta.automatable?'auto':'subjective'}</span></div>
+    <div class="tabs2" style="margin-top:10px">
+      <button class="active" onclick="swTab(this,'md')">SKILL.md</button>
+      ${hasCheck?`<button onclick="swTab(this,'py')">check.py</button>`:""}</div>
+    <textarea id="ta-md" rows="18">${esc(d.skill_md)}</textarea>
+    ${hasCheck?`<textarea id="ta-py" rows="18" style="display:none">${esc(d.check_py)}</textarea>`:""}
+    <div class="row" style="margin-top:12px"><button class="btn" onclick="saveSkill('${code}')">保存</button>
+      <span class="muted">edit 后下次运行即生效</span></div>`;
+}
+function swTab(btn,which){$$("#skilledit .tabs2 button").forEach(b=>b.classList.remove("active"));btn.classList.add("active");
+  $("#ta-md").style.display=which==="md"?"block":"none";const py=$("#ta-py");if(py)py.style.display=which==="py"?"block":"none"}
+async function saveSkill(code){
+  const body={skill_md:$("#ta-md").value};const py=$("#ta-py");if(py)body.check_py=py.value;
+  const r=await fetch(API+`/api/skills/${code}`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  toast(r.ok?code+" 已保存":"保存失败（线上只读，本地可保存）");
+}
+$("#regen").onclick=async()=>{const r=await fetch(API+"/api/skills/regenerate",{method:"POST"});toast(r.ok?"已重新生成":"线上只读，无法生成");loadSkills()};
+
+// ---------- weights ----------
+async function loadWeights(){const w=await (await fetch(API+"/api/weights")).json();$("#wyaml").value=toYaml(w);}
+$("#savew").onclick=async()=>{
+  try{const obj=fromYaml($("#wyaml").value);
+    const r=await fetch(API+"/api/weights",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(obj)});
+    $("#wnote").textContent=r.ok?"已保存 ✓":"线上只读";toast(r.ok?"权重已保存":"线上只读，本地可保存")}
+  catch(e){$("#wnote").textContent="YAML 解析失败: "+e.message}
+};
+function toYaml(o,ind=0){let s="";const pad="  ".repeat(ind);
+  for(const k in o){const v=o[k];
+    if(Array.isArray(v))s+=`${pad}${k}: [${v.join(", ")}]\n`;
+    else if(v&&typeof v==="object"){s+=`${pad}${k}:\n`+toYaml(v,ind+1)}
+    else s+=`${pad}${k}: ${v}\n`}return s}
+function fromYaml(t){const root={};const stack=[{ind:-1,obj:root}];
+  for(let line of t.split("\n")){if(!line.trim()||line.trim().startsWith("#"))continue;
+    const ind=line.match(/^ */)[0].length;const m=line.trim().match(/^([^:]+):\s*(.*)$/);if(!m)continue;
+    while(stack.length&&stack[stack.length-1].ind>=ind)stack.pop();
+    const parent=stack[stack.length-1].obj;const key=m[1].trim();let val=m[2];
+    if(val===""){const child={};parent[key]=child;stack.push({ind,obj:child})}
+    else if(val.startsWith("[")){parent[key]=val.replace(/[\[\]]/g,"").split(",").map(x=>{const n=+x;return isNaN(n)?x.trim():n})}
+    else{const n=+val;parent[key]=isNaN(n)?val:n}}
+  return root}
+</script>
+</body>
+</html>

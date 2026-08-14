@@ -1,0 +1,13 @@
+services:
+  webdev-eval:
+    build: .
+    container_name: webdev-eval-agent
+    ports:
+      - "8000:8000"          # 同事用 http://<这台机器的内网IP>:8000 访问
+    env_file: .env           # 至少要填 ANTHROPIC_API_KEY
+    environment:
+      - PROVIDER=anthropic
+      - BROWSER_ENABLED=true
+    volumes:
+      - ./data:/app/data     # 回顾库 + 截图持久化（重启不丢）
+    restart: unless-stopped

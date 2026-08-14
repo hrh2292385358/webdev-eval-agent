@@ -1,0 +1,5 @@
+# Optional dependencies — install as needed (not used by PROVIDER=mock).
+anthropic>=0.40        # PROVIDER=anthropic
+openai>=1.40           # PROVIDER=openai
+requests>=2.31         # PROVIDER=ernie
+playwright>=1.44       # live URL capture + check.py; then: python -m playwright install chromium

@@ -1,0 +1,11 @@
+fastapi>=0.110
+python-dotenv>=1.0
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+openpyxl>=3.1
+python-docx>=1.1
+pyyaml>=6.0
+# Optional providers / browser live in requirements-optional.txt
+# (anthropic, openai, requests, playwright). Install locally only when you
+# need a real LLM provider or live URL capture:
+#   pip install -r requirements-optional.txt

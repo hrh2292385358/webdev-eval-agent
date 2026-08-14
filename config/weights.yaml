@@ -1,0 +1,40 @@
+# WebDev 综合得分权重配置（可编辑）
+# ----------------------------------------------------------------------------
+# 评分模型：门槛层 + 分类加权
+#   1. 门槛层 G1-G4 任一 = 0  ->  综合得分直接 0
+#   2. 评分层按「分类份额」加权：
+#        每个分类得分 = (该分类内未豁免维度的 0/1/2 之和) / (2 * 未豁免维度数)
+#        综合得分 = Σ 分类得分 * 分类权重
+#   3. 豁免维度（exempt=true 或留空）自动从该分类分母中剔除，不拉低得分。
+#
+# category_weights 由 200 行人工标注样本反推（mean abs err ≈ 1.76 分）。
+# 若你有官方 canonical 权重表，直接改这里即可，引擎会即时生效。
+
+category_weights:
+  Functionality: 31      # F1-F4
+  Interactivity: 28      # I1-I4
+  Aesthetics: 31         # A1-A4
+  Content: 12            # C1-C2
+  # DataPersistence 默认不参与（落地页类无后端）。需要全栈评估时取消注释并重新分配，使总和=100：
+  # Functionality: 26
+  # Interactivity: 22
+  # Aesthetics: 26
+  # Content: 10
+  # DataPersistence: 16
+
+# 分类内是否等权（true=每个维度等权；false=可在 dimension_weights 里单独指定）
+equal_within_category: true
+
+# 可选：覆盖单个维度在其分类内的相对权重（仅当 equal_within_category=false 时生效）
+dimension_weights: {}
+
+# 门槛层维度（任一为 0 即总分 0）
+gateway: [G1, G2, G3, G4]
+
+# 评分层各分类包含的维度
+categories:
+  Functionality: [F1, F2, F3, F4]
+  Interactivity: [I1, I2, I3, I4]
+  Aesthetics: [A1, A2, A3, A4]
+  Content: [C1, C2]
+  DataPersistence: [DP1, DP2, DP3, DP4]

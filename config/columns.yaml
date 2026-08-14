@@ -1,0 +1,25 @@
+# 非维度特殊列映射（可编辑）
+# 维度列（G1-G4/F/I/A/C/DP）由 excel_io 按表头里的代号自动识别，无需在此声明。
+# 这里只声明输入列与派生/汇总列，便于 agent 读取上下文与回写。
+
+# 输入列（agent 读取，作为评估上下文）
+inputs:
+  model_id:       ["model_id"]
+  data_id:        ["data_id"]
+  query:          ["query-turn-1", "query"]
+  translation:    ["natural_translation", "语义翻译"]
+  query_lang:     ["query 语种", "query语种"]
+  tags:           ["query 标签", "query标签"]
+  eval_url:       ["response"]              # 评估目标页面（response 列里的 URL）
+  bridge_url:     ["bridge_URL"]
+
+# agent 需要回写的派生/汇总列（表头关键字匹配）
+derived:
+  lang_consistency: ["query与response页面", "语种是否一致"]   # ex1 0/1
+  margin_padding:   ["margin padding", "margin", "padding"]   # ex3 0/1（1=有问题）
+  func_total:       ["功能按钮总数统计"]
+  func_correct:     ["功能正确按钮数量统计"]
+  func_stat_ok:     ["功能统计正确"]
+  reason_note:      ["原因备注"]
+  total_score:      ["综合得分"]                              # 百分制
+  usable_pct:       ["可用功能百分比"]
