@@ -1,0 +1,11 @@
+{
+  "code": "I3",
+  "category": "Interactivity",
+  "name": "动画流畅",
+  "layer": "scoring",
+  "scale": "0/1/2",
+  "automatable": false,
+  "rubric_points": "评分参考：0 分=严重卡顿、动画跳跃或导致页面性能问题。1 分=基本流畅，偶有轻微卡顿或时长不自然；2 分=动画自然流畅，时长合理，无卡顿与掉帧；",
+  "exemption": "豁免内容说明：复杂粒子系统在低端设备上的性能问题可豁免； 3D/WebGL 场景下的轻微帧率波动可豁免。",
+  "eval_type": "主观评估 （人工）"
+}

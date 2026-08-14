@@ -1,0 +1,11 @@
+{
+  "code": "C1",
+  "category": "Content",
+  "name": "内容图片质量",
+  "layer": "scoring",
+  "scale": "0/1/2",
+  "automatable": true,
+  "rubric_points": "评分参考： 0 分 = 多处图裂、图片缺失或图文严重不匹配。1 分 = 大部分图片正常但存在少量加载失败或图文不一致,使用 Emoji 图标；2 分 = 所有图片加载正常、清晰、与内容适配，无图裂或空白；",
+  "exemption": "豁免内容说明：暂无豁免。",
+  "eval_type": "客观评估 （人工）"
+}

@@ -1,0 +1,11 @@
+{
+  "code": "G4",
+  "category": "Gateway",
+  "name": "需求意图匹配",
+  "layer": "gateway",
+  "scale": "0/1",
+  "automatable": false,
+  "rubric_points": "评估说明（仅判定宏观意图，不判定细节）：交付形态错位：主题相关但交付物形态不符（如要求“可玩的游戏”却只产出游戏介绍/宣传 landing page；要求“可用工具”却只给静态说明页）→ fail；核心模块缺失：用户明确点名的主体页面/功能整体未实现，仅给出空白骨架或占位 → fail；",
+  "exemption": "豁免内容说明：用户未要求使用HTML语言，或指定使用其他语言（pyhton、php等），模型依然使用HTML、React实现用户需求可豁免；(原因：在系统提示词中已经要求模型必须使用 HTML或 React 实现用户需求)",
+  "eval_type": "主观评估 （人工）"
+}

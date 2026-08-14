@@ -1,0 +1,11 @@
+{
+  "code": "G3",
+  "category": "Gateway",
+  "name": "运行时稳定性",
+  "layer": "gateway",
+  "scale": "0/1",
+  "automatable": true,
+  "rubric_points": "评估说明：空闲白屏：页面渲染后静置 ≥5s，不得因 hydration error、未捕获 Promise、循环 setState、async effect 异常等导致整页白屏或 Error Boundary 兜底崩溃；操作后白屏：所有可见可交互元素（按钮、链接、Tab、表单提交、CRUD 触发、路由跳转、Modal/Drawer 开关、菜单/下拉等）触发后，不得出现整页白屏、不可恢复崩溃或路由后无内容；可恢复性：不刷新页面应可继续使用，需手动刷新才能恢复判定为 fail。",
+  "exemption": "",
+  "eval_type": "客观评估 （人工）自动化评估"
+}

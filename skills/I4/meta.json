@@ -1,0 +1,11 @@
+{
+  "code": "I4",
+  "category": "Interactivity",
+  "name": "用户体验",
+  "layer": "scoring",
+  "scale": "0/1/2",
+  "automatable": false,
+  "rubric_points": "评分参考：0 分=操作反直觉、流程死循环或无法退出。1 分=基本可用，存在某项体验短板（如触摸目标偏小、个别流程绕路）；2 分=操作直观、响应即时、流程顺畅、触摸友好，整体体验顺滑；",
+  "exemption": "",
+  "eval_type": "主观评估 （人工）"
+}

@@ -1,0 +1,11 @@
+{
+  "code": "F4",
+  "category": "Functionality",
+  "name": "无控制台错误",
+  "layer": "scoring",
+  "scale": "0/1/2",
+  "automatable": true,
+  "rubric_points": "评分参考：0 分=存在 Error，影响功能或体验。1 分=无 Error，仅有可豁免的 Warning；2 分=控制台无 Error 且无 Warning，运行干净；",
+  "exemption": "豁免内容说明：暂无豁免。",
+  "eval_type": "客观评估 （人工）自动化评估"
+}

@@ -1,0 +1,11 @@
+{
+  "code": "F3",
+  "category": "Functionality",
+  "name": "响应式适配",
+  "layer": "scoring",
+  "scale": "0/1/2",
+  "automatable": true,
+  "rubric_points": "评分参考：0 分=任一主流尺寸下出现严重溢出、断层或信息混乱。1 分=主档（Desktop）正常，Tablet/Mobile 存在轻微布局问题但不影响阅读；2 分=Desktop / Tablet / Mobile 三档下布局自适应良好，无溢出/重叠；",
+  "exemption": "豁免内容说明：暂无豁免。",
+  "eval_type": "客观评估 （人工）"
+}

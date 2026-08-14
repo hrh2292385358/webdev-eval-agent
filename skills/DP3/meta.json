@@ -1,0 +1,11 @@
+{
+  "code": "DP3",
+  "category": "DataPersistence",
+  "name": "数据持久化",
+  "layer": "scoring",
+  "scale": "0/1/2",
+  "automatable": true,
+  "rubric_points": "评分参考：0 = 刷新后核心数据丢失或假持久化。1 = 大体保留、个别非核心字段丢失；2 = 核心数据跨会话保留；",
+  "exemption": "",
+  "eval_type": "客观评估 （人工）自动化评估"
+}

@@ -1,0 +1,11 @@
+{
+  "code": "I2",
+  "category": "Interactivity",
+  "name": "过渡效果",
+  "layer": "scoring",
+  "scale": "0/1/2",
+  "automatable": false,
+  "rubric_points": "评分参考：0 分=状态变化全程无过渡，全部生硬跳转。1 分=核心交互有过渡，部分次级状态切换生硬；2 分=状态变化、模态/菜单的出现消失均有自然过渡，节奏一致；",
+  "exemption": "豁免内容说明：暂无豁免。",
+  "eval_type": "主观评估 （人工）"
+}

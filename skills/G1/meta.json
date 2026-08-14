@@ -1,0 +1,11 @@
+{
+  "code": "G1",
+  "category": "Gateway",
+  "name": "推理与部署完整性",
+  "layer": "gateway",
+  "scale": "0/1",
+  "automatable": true,
+  "rubric_points": "评估说明：推理超时：模型推理在 harness/scaffold设定的最大时间窗口内未完成；推理不停止/死循环：模型持续输出不收敛，未产生最终交付物；部署失败：harness/scaffold拿到代码后未能成功部署/启动，未产出可访问环境；无评估链接：评估流水线未能生成评估人可访问的 URL/入口（即无可评估目标）。",
+  "exemption": "-",
+  "eval_type": "自动化评估"
+}

@@ -1,0 +1,11 @@
+{
+  "code": "DP2",
+  "category": "DataPersistence",
+  "name": "CRUD 正确性",
+  "layer": "scoring",
+  "scale": "0/1/2",
+  "automatable": true,
+  "rubric_points": "评分参考：0=核心增删改不可用、数据明显错乱或关键操作需非常规步骤。1=核心 CRUD 可用，存在 1–2 处可感知同步问题（如删除延迟消失、计数短暂不准）；2=四类操作正确、状态同步无明显瑕疵；",
+  "exemption": "",
+  "eval_type": "客观评估 （人工）自动化评估"
+}

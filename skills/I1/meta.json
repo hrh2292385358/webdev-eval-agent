@@ -1,0 +1,11 @@
+{
+  "code": "I1",
+  "category": "Interactivity",
+  "name": "交互反馈",
+  "layer": "scoring",
+  "scale": "0/1/2",
+  "automatable": false,
+  "rubric_points": "评分参考：0 分=操作无反馈或反馈延迟明显，错误提示缺失。1 分=核心操作有反馈，但反馈强度或一致性欠佳；2 分=所有操作均有即时清晰的反馈，错误提示友好规范，整体连贯一致；",
+  "exemption": "豁免内容说明：暂无豁免。",
+  "eval_type": "主观评估 （人工）"
+}

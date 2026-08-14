@@ -1,0 +1,11 @@
+{
+  "code": "G2",
+  "category": "Gateway",
+  "name": "代码正常渲染",
+  "layer": "gateway",
+  "scale": "0/1",
+  "automatable": true,
+  "rubric_points": "评估说明：模型生成结果可以渲染，即可通过此项质检；使用 React/Next.js 项目需要正常构建才可通质检；",
+  "exemption": "豁免内容说明：不考虑渲染内容质量，如渲染后大面积无内容可豁免；",
+  "eval_type": "客观评估 （人工）自动化评估"
+}
